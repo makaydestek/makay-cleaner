@@ -47,7 +47,8 @@ class DuplicatePhotosViewModel(application: Application) : AndroidViewModel(appl
     val uiState: StateFlow<DuplicatePhotosUiState> = _uiState.asStateFlow()
 
     private var scanJob: Job? = null
-    private val cancelFlag = AtomicBoolean(false)
+    /** Her tarama kendi bayrağını kullanır; önceki (iptal edilen) tarama yeni taramayı durdurmaz/bozmaz. */
+    private var cancelFlag = AtomicBoolean(false)
 
     fun loadBuckets() {
         if (_uiState.value.buckets.isNotEmpty()) return
@@ -59,7 +60,9 @@ class DuplicatePhotosViewModel(application: Application) : AndroidViewModel(appl
 
     fun scan(options: DuplicatePhotoScanner.ScanOptions) {
         scanJob?.cancel()
-        cancelFlag.set(false)
+        cancelFlag.set(true)
+        val flag = AtomicBoolean(false)
+        cancelFlag = flag
         _uiState.value = _uiState.value.copy(
             loading = true,
             hasScanned = true,
@@ -81,9 +84,11 @@ class DuplicatePhotosViewModel(application: Application) : AndroidViewModel(appl
                 }
             }
             val exact = withContext(Dispatchers.IO) {
-                runCatching { scanner.scanExact(options, cancelFlag, listener) }.getOrDefault(emptyList())
+                runCatching { scanner.scanExact(options, flag, listener) }
+                    .onFailure { if (it !is kotlinx.coroutines.CancellationException) android.util.Log.e("DupPhotos", "exact scan failed", it) }
+                    .getOrDefault(emptyList())
             }
-            if (cancelFlag.get()) {
+            if (flag.get()) {
                 _uiState.value = _uiState.value.copy(
                     exactGroups = exact,
                     similarGroups = emptyList(),
@@ -93,12 +98,14 @@ class DuplicatePhotosViewModel(application: Application) : AndroidViewModel(appl
                 return@launch
             }
             val similar = withContext(Dispatchers.IO) {
-                runCatching { scanner.scanSimilar(options, cancelFlag, listener) }.getOrDefault(emptyList())
+                runCatching { scanner.scanSimilar(options, flag, listener) }
+                    .onFailure { if (it !is kotlinx.coroutines.CancellationException) android.util.Log.e("DupPhotos", "similar scan failed", it) }
+                    .getOrDefault(emptyList())
             }
             _uiState.value = _uiState.value.copy(
                 exactGroups = exact,
                 similarGroups = similar,
-                cancelledEarly = cancelFlag.get(),
+                cancelledEarly = flag.get(),
                 loading = false,
                 scanId = _uiState.value.scanId + 1
             )

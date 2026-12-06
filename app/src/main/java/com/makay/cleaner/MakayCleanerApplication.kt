@@ -16,6 +16,7 @@ class MakayCleanerApplication : Application() {
         instance = this
         CrashLogger.install(this)
         PlatformManager.init(this)
+        com.makay.cleaner.data.CleanExclusionsRepository(this).syncToGuard()
         scheduleRecycleBinMaintenance()
     }
 

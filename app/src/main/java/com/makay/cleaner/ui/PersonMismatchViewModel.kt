@@ -54,7 +54,8 @@ class PersonMismatchViewModel(application: Application) : AndroidViewModel(appli
     private val archive = PersonMismatchScanArchive(application)
     private val trash = RecycleBinRepository(application)
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val cancelFlag = AtomicBoolean(false)
+    /** Her tarama kendi bayrağını kullanır; eski tarama yeni taramayı etkilemez. */
+    private var cancelFlag = AtomicBoolean(false)
     private var scanJob: Job? = null
 
     private val _uiState = MutableStateFlow(PersonMismatchUiState())
@@ -159,7 +160,9 @@ class PersonMismatchViewModel(application: Application) : AndroidViewModel(appli
         if (state.scanning) return
 
         scanJob?.cancel()
-        cancelFlag.set(false)
+        cancelFlag.set(true)
+        val flag = AtomicBoolean(false)
+        cancelFlag = flag
         scanJob = viewModelScope.launch {
             _uiState.update {
                 it.copy(
@@ -194,7 +197,7 @@ class PersonMismatchViewModel(application: Application) : AndroidViewModel(appli
                         bucketName = bucket,
                         references = refs.embeddings,
                         matchThreshold = state.threshold,
-                        cancelled = cancelFlag,
+                        cancelled = flag,
                         progress = PersonMismatchScanner.ProgressListener { phase, cur, tot ->
                             mainHandler.post {
                                 _uiState.update { ui ->
@@ -210,7 +213,7 @@ class PersonMismatchViewModel(application: Application) : AndroidViewModel(appli
                     )
                 }
 
-                val completed = !cancelFlag.get()
+                val completed = !flag.get()
                 val snapshot = archive.fromCandidates(
                     bucketName = bucket,
                     threshold = state.threshold,

@@ -14,6 +14,23 @@ object SystemFileGuard {
 
     private val skippedCount = AtomicInteger(0)
 
+    /** Kullanıcı hariç tutmaları (küçük harf, normalize edilmiş yollar). */
+    @Volatile
+    private var userExcludedPaths: List<String> = emptyList()
+
+    /** Kullanıcı hariç tutma listesini tarama ve silme koruması için uygular. */
+    fun setUserExclusions(paths: List<String>) {
+        userExcludedPaths = paths
+            .map { it.replace('\\', '/').lowercase().trimEnd('/') }
+            .filter { it.isNotEmpty() }
+    }
+
+    fun isUserExcluded(path: String?): Boolean {
+        if (path.isNullOrBlank() || path.startsWith("content://")) return false
+        val n = path.replace('\\', '/').lowercase()
+        return userExcludedPaths.any { p -> n == p || n.startsWith("$p/") }
+    }
+
     fun recordSkipped() {
         skippedCount.incrementAndGet()
     }
@@ -91,6 +108,7 @@ object SystemFileGuard {
             // MediaStore URI — kullanıcı medyası; sistem yolu değil
             return false
         }
+        if (isUserExcluded(path)) return true
         val normalized = path.replace('\\', '/').lowercase()
         if (PROTECTED_PATH_PREFIXES.any { normalized.startsWith(it) }) return true
         if (PROTECTED_PATH_SEGMENTS.any { normalized.contains(it.lowercase()) }) return true

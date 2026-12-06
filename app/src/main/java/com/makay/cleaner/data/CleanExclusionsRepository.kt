@@ -80,16 +80,8 @@ class CleanExclusionsRepository(private val context: Context) {
      * Kullanıcı hariç tutması — taramada / silmede atlanır.
      * Sistem maddeleri [SystemFileGuard] ile zaten korunur; burada yalnızca kullanıcı yolları.
      */
-    fun isUserExcluded(path: String?): Boolean {
-        if (path.isNullOrBlank() || path.startsWith("content://")) return false
-        val n = path.replace('\\', '/').lowercase()
-        for (item in listUser()) {
-            val p = item.path.replace('\\', '/').lowercase().trimEnd('/')
-            if (p.isEmpty()) continue
-            if (n == p || n.startsWith("$p/")) return true
-        }
-        return false
-    }
+    fun isUserExcluded(path: String?): Boolean =
+        com.makay.cleaner.util.SystemFileGuard.isUserExcluded(path)
 
     /** Görüntüleme: sistem koruması veya kullanıcı hariç tutması. */
     fun isExcluded(path: String?): Boolean =
@@ -107,6 +99,12 @@ class CleanExclusionsRepository(private val context: Context) {
             )
         }
         prefs.edit().putString(KEY_USER, arr.toString()).apply()
+        com.makay.cleaner.util.SystemFileGuard.setUserExclusions(items.map { it.path })
+    }
+
+    /** Uygulama açılışında kayıtlı hariç tutmaları koruma katmanına yükler. */
+    fun syncToGuard() {
+        com.makay.cleaner.util.SystemFileGuard.setUserExclusions(listUser().map { it.path })
     }
 
     companion object {

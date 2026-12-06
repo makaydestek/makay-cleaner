@@ -22,10 +22,8 @@ object FilePurger {
 
     fun canRemove(context: Context, file: File): Boolean {
         if (!file.exists()) return false
+        // Kullanıcı hariç tutmaları da SystemFileGuard içinde kontrol edilir.
         if (!SystemFileGuard.canDelete(file)) return false
-        if (com.makay.cleaner.data.CleanExclusionsRepository(context).isUserExcluded(file.absolutePath)) {
-            return false
-        }
         if (isOwnAppFile(context, file)) return true
         if (isOtherAppSandboxPath(file.absolutePath)) {
             // Android 13+: Android/data / obb üçüncü parti uygulamaya kapalı

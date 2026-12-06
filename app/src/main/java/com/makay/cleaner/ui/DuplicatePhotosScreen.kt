@@ -161,10 +161,20 @@ fun DuplicatePhotosScreen(
     }
 
     val activeGroups = if (tabIndex == 0) exactGroups else similarGroups
-    val selectedInTab = activeGroups.flatMap { it.photos }.count { it.path in selectedPaths }
-    val selectedBytes = activeGroups.flatMap { it.photos }
-        .filter { it.path in selectedPaths }
-        .sumOf { it.sizeBytes }
+    // Her gruptan en az bir kopya korunur: tüm kopyalar seçiliyse en iyi (kilitli veya ilk) kopya seçimden çıkarılır.
+    val deleteTargets = remember(activeGroups, selectedPaths, lockedPaths) {
+        activeGroups.flatMap { g ->
+            val sel = g.photos.filter { it.path in selectedPaths }
+            if (sel.isEmpty() || sel.size < g.photos.size) {
+                sel
+            } else {
+                val keep = g.photos.firstOrNull { it.path in lockedPaths } ?: g.photos.first()
+                sel.filter { it.path != keep.path }
+            }
+        }
+    }
+    val selectedInTab = deleteTargets.size
+    val selectedBytes = deleteTargets.sumOf { it.sizeBytes }
     val progressFraction = (progressCurrent.toFloat() / progressTotal.toFloat()).coerceIn(0f, 1f)
 
     Scaffold(
@@ -542,8 +552,7 @@ fun DuplicatePhotosScreen(
     }
 
     if (confirmDelete) {
-        val preview = activeGroups.flatMap { it.photos }
-            .filter { it.path in selectedPaths }
+        val preview = deleteTargets
             .take(6)
             .map { it.path }
         ConfirmDeleteDialog(
@@ -557,16 +566,14 @@ fun DuplicatePhotosScreen(
                     SystemFileGuard.consumeSkippedCount()
                     withContext(Dispatchers.IO) {
                         trash.beginBatch()
-                        activeGroups.flatMap { it.photos }
-                            .filter { it.path in selectedPaths }
-                            .forEach { p ->
-                                val size = p.sizeBytes
-                                val ok = trash.movePathToTrash(p.uri.toString(), "Yinelenen foto")
-                                if (ok) {
-                                    deleted++
-                                    saved += size
-                                }
+                        deleteTargets.forEach { p ->
+                            val size = p.sizeBytes
+                            val ok = trash.movePathToTrash(p.uri.toString(), "Yinelenen foto")
+                            if (ok) {
+                                deleted++
+                                saved += size
                             }
+                        }
                     }
                     if (deleted > 0) {
                         CleaningRecorder.record(application, "Yinelenen foto", saved, deleted)

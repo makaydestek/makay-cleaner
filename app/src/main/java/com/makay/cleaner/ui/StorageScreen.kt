@@ -304,26 +304,12 @@ fun StorageScreen(
             if (showWhy && (junkBytes > 0L || lockedBytes > 0L)) {
                 HomeWhyRow(
                     label = if (junkBytes > 0L) "Kalan ${formatBytes(junkBytes)}" else "Hariç tutulanlar",
-                    onWhy = { whyDialog = true }
+                    onWhy = {
+                        // Bilgi görüldü: satır bir kez açıldıktan sonra ana ekrandan kalkar.
+                        showWhy = false
+                        whyDialog = true
+                    }
                 )
-                Spacer(Modifier.height(10.dp))
-            }
-            if (hasPermission && scanned) {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = homeCard()),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, homeOutline().copy(alpha = 0.3f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    CompactStatusRow(
-                        title = if (lockedBytes > 0L)
-                            "Hariç tutulanlar · ~${formatBytes(lockedBytes)} kilitli"
-                        else
-                            "Hariç tutulanlar",
-                        action = "Görüntüle",
-                        onClick = onNavigateToExclusions
-                    )
-                }
                 Spacer(Modifier.height(10.dp))
             }
             if (whyDialog) {
