@@ -43,9 +43,10 @@ class AppUpdateViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             _state.update { it.copy(checking = true, error = null) }
             val result = runCatching {
-                // Otomatik kontrol: 12 saatlik aralığa saygı duy. Zorla kontrol
-                // yalnızca kullanıcı "Kontrol et" dediğinde yapılır (GitHub API kotası).
-                withContext(Dispatchers.IO) { repository.checkForUpdate(force = false) }
+                // Her uygulama açılışında kontrol et. 12 saatlik aralık açılışta
+                // yeni sürümün gösterilmesini engelleyebiliyordu; tek istek GitHub
+                // API kotasını zorlamaz.
+                withContext(Dispatchers.IO) { repository.checkForUpdate(force = true) }
             }
             val update = result.getOrNull()
             if (update != null && !postponedThisSession) {
