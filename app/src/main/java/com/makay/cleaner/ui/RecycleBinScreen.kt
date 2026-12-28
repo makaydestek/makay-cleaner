@@ -98,8 +98,14 @@ fun RecycleBinScreen(
             ) {
                 item {
                     Text(
-                        "${items.size} öğe · ${formatBytes(items.sumOf { it.sizeBytes })} · 48 saat saklanır",
+                        "${items.size} öğe · ${formatBytes(items.sumOf { it.sizeBytes })} · 30 gün içinde otomatik silinir",
                         style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.txt_cop_kutusu_30_gun_bilgisi),
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

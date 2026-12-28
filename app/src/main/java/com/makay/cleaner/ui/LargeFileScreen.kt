@@ -15,7 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.makay.cleaner.domain.model.FileCategory
 import com.makay.cleaner.domain.model.LargeFileInfo
@@ -36,7 +38,7 @@ fun LargeFileScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.txt_b_y_k_dosya_avc_s), fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.txt_b_y_k_dosya_avc_s), fontWeight = FontWeight.Bold, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     TvIconButton(
                         onClick = onNavigateBack,

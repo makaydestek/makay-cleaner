@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -73,7 +74,7 @@ fun ManageAppsScreen(
         containerColor = homeBg(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.txt_uygulamalar_y_net), fontWeight = FontWeight.Bold, fontSize = 22.sp) },
+                title = { Text(stringResource(R.string.txt_uygulamalar_y_net), fontWeight = FontWeight.Bold, fontSize = 20.sp) },
                 navigationIcon = {
                     TvIconButton(onClick = onNavigateBack, idleContent = homeTextPrimary()) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri")
@@ -127,7 +128,7 @@ fun ManageAppsScreen(
             Text(
                 stringResource(R.string.txt_uygulama_ad_na_g_re_s_ralan_yor_1_s, filtered.size),
                 color = Color(0xFF8E8E93),
-                fontSize = 12.sp
+                fontSize = 11.sp
             )
             Spacer(Modifier.height(8.dp))
             if (loading) {
@@ -176,32 +177,33 @@ fun ManageAppsScreen(
     }
 }
 
-@Composable
-private fun QuickTool(emoji: String, label: String, tint: Color, onClick: () -> Unit) {
-    var focused by remember { mutableStateOf(false) }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .width(100.dp)
-            .tvClickable(corner = 16.dp, onFocused = { focused = it }, onClick = onClick)
-            .padding(6.dp)
-    ) {
-        Box(
-            Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(tint),
-            contentAlignment = Alignment.Center
+    @Composable
+    private fun QuickTool(emoji: String, label: String, tint: Color, onClick: () -> Unit) {
+        var focused by remember { mutableStateOf(false) }
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .width(88.dp)
+                .tvClickable(corner = 16.dp, onFocused = { focused = it }, onClick = onClick)
+                .padding(6.dp)
         ) {
-            Text(emoji, fontSize = 18.sp)
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(tint),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(emoji, fontSize = 16.sp)
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                label,
+                color = homeTextPrimary(),
+                fontSize = 10.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            label,
-            color = homeTextPrimary(),
-            fontSize = 11.sp,
-            textAlign = TextAlign.Center,
-            maxLines = 2
-        )
     }
-}

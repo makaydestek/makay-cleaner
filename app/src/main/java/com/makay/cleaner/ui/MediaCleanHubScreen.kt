@@ -26,26 +26,30 @@ fun MediaCleanHubScreen(
     val showProBadge = ProManager.isProUiVisible() && !ProManager.isPro(application)
     val items = listOf(
         HubItem(
-            "file_analysis",
-            "Dosya analizi",
-            "Tür kırılımı, klasör boyutları, büyük/son dosyalar, boş klasörler",
-            false
-        ),
-        HubItem(
             "dup_photos",
             "Yinelenen fotoğraflar",
-            "Seçim asistanı, yan yana karşılaştırma, format/koruma, kilitle",
+            "Seçim asistanı, önizleme, çöp kutusu, kilitle",
             false
         ),
         HubItem(
             "dup_videos",
             "Yinelenen videolar",
-            "Aynı video kopyaları — hash tarama, kilitle, çöp kutusu",
+            "Aynı video kopyaları — hash tarama, çöp kutusu",
             false
         ),
-        HubItem("media_hub", "Medya kategorileri", "Ekran görüntüsü, kamera, düşük boyut, Google Photos yerel", false),
-        HubItem("video", "Video araçları", "Büyük video analizi — arşiv / taşı (yeniden kodlama yok)", false),
         HubItem("duplicates", "Yinelenen dosyalar", "Türe göre tarama: foto / video / ses / belge / APK", false),
+        HubItem(
+            "media_hub",
+            "Medya kategorileri",
+            "Ekran görüntüsü, kamera, düşük boyut, Google Photos yerel",
+            false
+        ),
+        HubItem(
+            "file_analysis",
+            "Dosya analizi",
+            "Tür kırılımı, klasör boyutları, büyük/son dosyalar, boş klasörler",
+            false
+        ),
         HubItem("blur", "Bulanık foto adayları", "Keskinlik skoru düşük görselleri incele / çöpe at", false),
         HubItem(
             "person_mismatch",

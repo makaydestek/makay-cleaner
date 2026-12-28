@@ -492,7 +492,7 @@ class RecycleBinRepository(private val context: Context) {
                 )
             }
         }
-        const val RETENTION_MS = 48L * 60 * 60 * 1000
+        const val RETENTION_MS = 30L * 24 * 60 * 60 * 1000
         private const val KEY_LAST_BATCH = "last_batch_ids"
         private const val KEY_MIGRATED = "room_migrated"
     }

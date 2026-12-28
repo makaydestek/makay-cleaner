@@ -207,11 +207,13 @@ fun AppCacheScreen(
                         Text("🗑️", style = MaterialTheme.typography.displayLarge)
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = if (uiState.hasScanned) "Önbellek dosyası bulunamadı" else "Henüz tarama yapılmadı",
+                            text = if (uiState.hasScanned) "Erişilebilir önbellek dosyası bulunamadı" else "Henüz tarama yapılmadı",
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            text = stringResource(R.string.txt_ba_lamak_i_in_tara_butonuna_bas_n),
+                            text = if (uiState.hasScanned) {
+                                "Android 11+ cihazlarda diğer uygulamaların önbellek dosyalarına erişim kısıtlıdır. Yalnızca Makay Cleaner'ın kendi önbelleği tarayabilir."
+                            } else stringResource(R.string.txt_ba_lamak_i_in_tara_butonuna_bas_n),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

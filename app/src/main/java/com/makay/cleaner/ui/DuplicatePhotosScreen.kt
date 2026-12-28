@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
@@ -182,12 +183,20 @@ fun DuplicatePhotosScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text(stringResource(R.string.txt_yinelenen_foto_raflar), fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(R.string.txt_yinelenen_foto_raflar),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 20.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                         if (com.makay.cleaner.util.PermissionHelper.hasPartialVisualMediaPermission(context)) {
                             Text(
                                 stringResource(R.string.media_scope_partial_photos),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.tertiary
+                                color = MaterialTheme.colorScheme.tertiary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                         if (hasScanned && !loading) {
@@ -195,12 +204,16 @@ fun DuplicatePhotosScreen(
                                 "${exactGroups.size + similarGroups.size} grup · ${formatBytes(
                                     (exactGroups + similarGroups).sumOf { it.wasteBytes }
                                 )} kazanılabilir",
-                                style = MaterialTheme.typography.labelSmall
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         } else if (!hasScanned) {
                             Text(
                                 stringResource(R.string.txt_tara_g_zden_ge_ir_p_kutusuna_ta),
-                                style = MaterialTheme.typography.labelSmall
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }

@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.makay.cleaner.data.CleaningRecorder
 import com.makay.cleaner.data.RecycleBinRepository
 import com.makay.cleaner.domain.model.StorageCategory
@@ -146,12 +147,20 @@ fun FileAnalysisScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text(stringResource(R.string.txt_dosya_analizi), fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(R.string.txt_dosya_analizi),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 20.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                         report?.let { r ->
                             if (!loading) {
                                 Text(
                                     stringResource(R.string.txt_1_s_kullan_l_yor_2_s_dosya, r.storage.usedFormatted, r.scannedFileEstimate),
-                                    style = MaterialTheme.typography.labelSmall
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }

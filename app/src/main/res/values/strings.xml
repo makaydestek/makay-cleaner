@@ -129,6 +129,7 @@
     <string name="txt_p_kutusu">Çöp kutusu</string>
     <string name="txt_p_kutusu_bo">Çöp kutusu boş</string>
     <string name="txt_p_kutusu_bo_alt_ls_n_m">Çöp kutusu boşaltılsın mı?</string>
+    <string name="txt_cop_kutusu_30_gun_bilgisi">Silinen dosyalar 30 gün içinde otomatik olarak silinir. Geri yüklemek için çöp kutusundan geri yükleyin.</string>
     <string name="txt_p_kutusuna_ta">Çöp kutusuna taşı</string>
     <string name="txt_pe_ta">Çöpe taşı</string>
     <string name="txt_dakika">Dakika</string>
