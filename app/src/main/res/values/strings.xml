@@ -228,6 +228,7 @@
     <string name="txt_pro_ya_git">Pro’ya git</string>
     <string name="txt_saat">Saat</string>
     <string name="txt_sadece_nbellek_temizle">Sadece önbellek temizle</string>
+    <string name="home_light_clean_short">Önbellek temizle</string>
     <string name="txt_se_ilenler_p_kutusuna_ta_ns_n_m">Seçilenler çöp kutusuna taşınsın mı?</string>
     <string name="txt_se_im_asistan">Seçim asistanı</string>
     <string name="txt_se_im_asistan_ncelik_kurallar">Seçim asistanı (öncelik kuralları)</string>

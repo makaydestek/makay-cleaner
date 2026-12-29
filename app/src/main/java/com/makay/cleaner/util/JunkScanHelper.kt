@@ -159,8 +159,9 @@ object JunkScanHelper {
         )
 
     /**
-     * @param useTrash true ise APK/indirme/artık çöpe alınır (alan hemen açılmaz).
-     *                 cache/tmp her zaman kalıcı silinir.
+     * @param useTrash true ise kullanıcıya görünen tüm dosya silmeleri (önbellek, geçici,
+     *                 APK, indirme, artık) çöp kutusuna taşınır; 30 gün içinde geri alınabilir.
+     *                 false ise kalıcı silinir. Yalnızca uygulamanın kendi önbelleği kalıcı silinir.
      * @param reclaimSystemCache StorageStats / freeStorage ile OEM benzeri deneme.
      */
     fun cleanSelected(
@@ -236,9 +237,9 @@ object JunkScanHelper {
                 deleted += it.filesDeleted
                 hardSaved += it.spaceSaved
             }
-            cacheEntries(context).forEach { purgeHard(it.file, "Önbellek") }
-            thumbnailFiles(context).forEach { purgeHard(it, "Küçük resim") }
-            extraCacheFiles(context).forEach { purgeHard(it, "Uygulama önbelleği") }
+            cacheEntries(context).forEach { purgeTrash(it.file, "Önbellek") }
+            thumbnailFiles(context).forEach { purgeTrash(it, "Küçük resim") }
+            extraCacheFiles(context).forEach { purgeTrash(it, "Uygulama önbelleği") }
         }
 
         if ("unused" in categoryIds) {
@@ -278,9 +279,8 @@ object JunkScanHelper {
         if ("tmp" in categoryIds) {
             cats++
             systemItems(context, 4000).forEach { item ->
-                // Önbellek ve geçici dosyalar güvenli gruptur; APK/artık gibi
-                // gözden geçirme kategorilerinden farklı olarak kalıcı silinir.
-                purgeHard(item.file, item.reason)
+                // Silinen dosya çöp kutusunda toplanır; kullanıcı geri alabilir.
+                purgeTrash(item.file, item.reason)
             }
         }
 

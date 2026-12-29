@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -40,7 +41,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * Yinelenen video: exact hash grupları, akıllı seçim, çöp kutusu.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DuplicateVideosScreen(
     application: Application,
@@ -180,7 +181,10 @@ fun DuplicateVideosScreen(
                 !hasScanned -> {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(stringResource(R.string.txt_tarama_kapsam), fontWeight = FontWeight.Bold)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
                             listOf(
                                 DuplicatePhotoPrefs.MODE_QUICK to "Hızlı",
                                 DuplicatePhotoPrefs.MODE_CAMERA to "Kamera",
@@ -190,7 +194,7 @@ fun DuplicateVideosScreen(
                                 FilterChip(
                                     selected = scanMode == id,
                                     onClick = { scanMode = id },
-                                    label = { Text(label) }
+                                    label = { Text(label, maxLines = 1, softWrap = false) }
                                 )
                             }
                         }

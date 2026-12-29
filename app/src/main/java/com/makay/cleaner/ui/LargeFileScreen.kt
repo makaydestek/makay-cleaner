@@ -6,6 +6,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import android.app.Application
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,7 +26,7 @@ import com.makay.cleaner.domain.model.LargeFileInfo
 import com.makay.cleaner.util.PermissionHelper
 import com.makay.cleaner.util.rememberStoragePermissionState
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun LargeFileScreen(
     application: Application,
@@ -98,48 +100,57 @@ fun LargeFileScreen(
 
             if (hasPermission) {
                 Text(stringResource(R.string.txt_boyut), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     listOf(10, 50, 200).forEach { mb ->
                         FilterChip(
                             selected = uiState.minSizeMB == mb,
                             onClick = { viewModel.updateMinSize(mb) },
-                            label = { Text(stringResource(R.string.txt_1_s_mb, mb)) }
+                            label = { Text(stringResource(R.string.txt_1_s_mb, mb), maxLines = 1, softWrap = false) }
                         )
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.txt_t_r), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     FilterChip(
                         selected = uiState.categoryFilter == null,
                         onClick = { viewModel.setCategoryFilter(null) },
-                        label = { Text(stringResource(R.string.txt_t_m)) }
+                        label = { Text(stringResource(R.string.txt_t_m), maxLines = 1, softWrap = false) }
                     )
                     FileCategory.entries.take(4).forEach { cat ->
                         FilterChip(
                             selected = uiState.categoryFilter == cat,
                             onClick = { viewModel.setCategoryFilter(cat) },
-                            label = { Text(cat.displayName) }
+                            label = { Text(cat.displayName, maxLines = 1, softWrap = false) }
                         )
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.txt_tarih), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     FilterChip(
                         selected = uiState.maxAgeDays == null,
                         onClick = { viewModel.setMaxAgeDays(null) },
-                        label = { Text(stringResource(R.string.txt_t_m)) }
+                        label = { Text(stringResource(R.string.txt_t_m), maxLines = 1, softWrap = false) }
                     )
                     FilterChip(
                         selected = uiState.maxAgeDays == 7,
                         onClick = { viewModel.setMaxAgeDays(7) },
-                        label = { Text(stringResource(R.string.txt_7_g_n)) }
+                        label = { Text(stringResource(R.string.txt_7_g_n), maxLines = 1, softWrap = false) }
                     )
                     FilterChip(
                         selected = uiState.maxAgeDays == 30,
                         onClick = { viewModel.setMaxAgeDays(30) },
-                        label = { Text(stringResource(R.string.txt_30_g_n)) }
+                        label = { Text(stringResource(R.string.txt_30_g_n), maxLines = 1, softWrap = false) }
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
@@ -172,20 +183,26 @@ fun LargeFileScreen(
                         Text(
                             text = stringResource(R.string.txt_bulunan_dosya),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
+                        Spacer(Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.txt_1_s_dosya_2_s_4, uiState.visibleFiles.size, uiState.totalSizeFormatted),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = { viewModel.selectAll() }) { Text(stringResource(R.string.txt_t_m_n_se_2)) }
                     TextButton(onClick = { viewModel.deselectAll() }) { Text(stringResource(R.string.txt_se_imi_kald_r)) }
                 }

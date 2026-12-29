@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,7 +48,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Pro tarzı dosya analizi: tür pasta, klasörler, büyük/son dosyalar, boş klasörler.
  * Salt okuma ağırlıklıdır; silme yalnızca kullanıcı onayı + çöp kutusu ile.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun FileAnalysisScreen(
     application: Application,
@@ -260,12 +261,36 @@ fun FileAnalysisScreen(
                     val r = report!!
                     Column(contentMod.fillMaxSize()) {
                         AnalysisSummaryHeader(r)
-                        TabRow(selectedTabIndex = tab) {
-                            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.txt_t_rler)) })
-                            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.txt_klas_rler)) })
-                            Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.txt_b_y_k)) })
-                            Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text(stringResource(R.string.txt_son)) })
-                            Tab(selected = tab == 4, onClick = { tab = 4 }, text = { Text(stringResource(R.string.txt_bo)) })
+                        ScrollableTabRow(
+                            selectedTabIndex = tab,
+                            edgePadding = 8.dp,
+                            divider = { HorizontalDivider() }
+                        ) {
+                            Tab(
+                                selected = tab == 0,
+                                onClick = { tab = 0 },
+                                text = { Text(stringResource(R.string.txt_t_rler), fontSize = 13.sp, maxLines = 1, softWrap = false) }
+                            )
+                            Tab(
+                                selected = tab == 1,
+                                onClick = { tab = 1 },
+                                text = { Text(stringResource(R.string.txt_klas_rler), fontSize = 13.sp, maxLines = 1, softWrap = false) }
+                            )
+                            Tab(
+                                selected = tab == 2,
+                                onClick = { tab = 2 },
+                                text = { Text(stringResource(R.string.txt_b_y_k), fontSize = 13.sp, maxLines = 1, softWrap = false) }
+                            )
+                            Tab(
+                                selected = tab == 3,
+                                onClick = { tab = 3 },
+                                text = { Text(stringResource(R.string.txt_son), fontSize = 13.sp, maxLines = 1, softWrap = false) }
+                            )
+                            Tab(
+                                selected = tab == 4,
+                                onClick = { tab = 4 },
+                                text = { Text(stringResource(R.string.txt_bo), fontSize = 13.sp, maxLines = 1, softWrap = false) }
+                            )
                         }
                         when (tab) {
                             0 -> TypesTab(
@@ -412,6 +437,7 @@ private fun AnalysisSummaryHeader(r: FileAnalysisScanner.AnalysisReport) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TypesTab(
     types: List<FileAnalysisScanner.TypeStat>,
@@ -432,10 +458,22 @@ private fun TypesTab(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = onDupPhotos, label = { Text(stringResource(R.string.txt_yinelenen_foto)) })
-                AssistChip(onClick = onDuplicates, label = { Text(stringResource(R.string.txt_yinelenen_dosya)) })
-                AssistChip(onClick = onLarge, label = { Text(stringResource(R.string.txt_b_y_k_dosya)) })
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                AssistChip(
+                    onClick = onDupPhotos,
+                    label = { Text(stringResource(R.string.txt_yinelenen_foto), maxLines = 1, softWrap = false) }
+                )
+                AssistChip(
+                    onClick = onDuplicates,
+                    label = { Text(stringResource(R.string.txt_yinelenen_dosya), maxLines = 1, softWrap = false) }
+                )
+                AssistChip(
+                    onClick = onLarge,
+                    label = { Text(stringResource(R.string.txt_b_y_k_dosya), maxLines = 1, softWrap = false) }
+                )
             }
         }
         if (types.isEmpty()) {
@@ -523,6 +561,7 @@ private fun FoldersTab(folders: List<FileAnalysisScanner.FolderStat>) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FilesTab(
     files: List<FileAnalysisScanner.FileEntry>,
@@ -552,17 +591,22 @@ private fun FilesTab(
                 singleLine = true,
                 label = { Text(stringResource(R.string.file_analysis_search_label)) }
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 listOf(0, 50, 100).forEach { threshold ->
                     FilterChip(
                         selected = minSizeMb == threshold,
                         onClick = { minSizeMb = threshold },
                         label = {
                             Text(
-                                when (threshold) {
+                                text = when (threshold) {
                                     0 -> stringResource(R.string.file_analysis_size_all)
                                     else -> stringResource(R.string.file_analysis_size_minimum_mb, threshold)
-                                }
+                                },
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     )

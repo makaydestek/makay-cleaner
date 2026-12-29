@@ -354,12 +354,12 @@ fun DuplicatePhotosScreen(
                             Tab(
                                 selected = tabIndex == 0,
                                 onClick = { tabIndex = 0 },
-                                text = { Text(stringResource(R.string.txt_ayn_1_s, exactGroups.size)) }
+                                text = { Text(stringResource(R.string.txt_ayn_1_s, exactGroups.size), fontSize = 13.sp, maxLines = 1, softWrap = false) }
                             )
                             Tab(
                                 selected = tabIndex == 1,
                                 onClick = { tabIndex = 1 },
-                                text = { Text(stringResource(R.string.txt_benzer_1_s, similarGroups.size)) }
+                                text = { Text(stringResource(R.string.txt_benzer_1_s, similarGroups.size), fontSize = 13.sp, maxLines = 1, softWrap = false) }
                             )
                         }
                         if (activeGroups.isEmpty()) {

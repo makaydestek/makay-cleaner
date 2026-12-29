@@ -26,7 +26,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import com.makay.cleaner.util.PlatformManager
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
@@ -108,40 +112,50 @@ internal fun HomeInsightStrip(
     }
     if (chips.isEmpty()) return
 
-    Row(
+    // 4 sıkışık sütun yerine 2 sütunlu ızgara: değer ve etiketler kesilmez.
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        chips.take(4).forEach { (value, label, click) ->
-            val (src, focused) = rememberTvInteraction()
-            Card(
-                onClick = click,
-                interactionSource = src,
-                modifier = Modifier
-                    .weight(1f)
-                    .makayFocus(corner = 12.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = tvCardColors(focused, homeCard())
+        chips.take(4).chunked(2).forEach { rowChips ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column(
-                    Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    Text(
-                        value,
-                        color = homeTextPrimary(),
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        label,
-                        color = homeTextSecondary(),
-                        fontSize = 11.sp,
-                        maxLines = 1
-                    )
+                rowChips.forEach { (value, label, click) ->
+                    val (src, focused) = rememberTvInteraction()
+                    Card(
+                        onClick = click,
+                        interactionSource = src,
+                        modifier = Modifier
+                            .weight(1f)
+                            .makayFocus(corner = 12.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = tvCardColors(focused, homeCard())
+                    ) {
+                        Column(
+                            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalAlignment = Alignment.Start
+                        ) {
+                            Text(
+                                value,
+                                color = homeTextPrimary(),
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 14.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                label,
+                                color = homeTextSecondary(),
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                 }
+                if (rowChips.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -317,6 +331,8 @@ internal fun HomeScoreHero(
     isLoading: Boolean,
     buttonEnabled: Boolean = true,
     buttonLabel: String = "Optimizasyon",
+    secondaryLabel: String? = null,
+    onSecondaryClick: (() -> Unit)? = null,
     onOptimizeClick: () -> Unit
 ) {
     val accent = when {
@@ -412,33 +428,106 @@ internal fun HomeScoreHero(
 
         Spacer(modifier = Modifier.height(18.dp))
         val (optInteraction, optFocused) = rememberTvInteraction()
-        Button(
-            onClick = onOptimizeClick,
-            enabled = buttonEnabled,
-            interactionSource = optInteraction,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-                .makayFocus(),
-            shape = RoundedCornerShape(14.dp),
-            colors = tvButtonColors(
-                focused = optFocused,
-                idle = if (score >= 100) homeAccent() else HomeOrange
-            )
+        if (secondaryLabel != null && onSecondaryClick != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Button(
+                    onClick = onOptimizeClick,
+                    enabled = buttonEnabled,
+                    interactionSource = optInteraction,
+                    modifier = Modifier
+                        .weight(1.35f)
+                        .height(50.dp)
+                        .makayFocus(),
+                    shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    colors = tvButtonColors(
+                        focused = optFocused,
+                        idle = if (score >= 100) homeAccent() else HomeOrange
+                    )
+                ) {
+                    Text(
+                        text = buttonLabel,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                val (secInteraction, secFocused) = rememberTvInteraction()
+                OutlinedButton(
+                    onClick = onSecondaryClick,
+                    enabled = buttonEnabled,
+                    interactionSource = secInteraction,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp)
+                        .makayFocus(corner = 14.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp),
+                    border = BorderStroke(1.dp, homeOutline().copy(alpha = 0.45f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = homeTextPrimary()
+                    )
+                ) {
+                    Text(
+                        text = secondaryLabel,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        } else {
+            Button(
+                onClick = onOptimizeClick,
+                enabled = buttonEnabled,
+                interactionSource = optInteraction,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .makayFocus(),
+                shape = RoundedCornerShape(14.dp),
+                colors = tvButtonColors(
+                    focused = optFocused,
+                    idle = if (score >= 100) homeAccent() else HomeOrange
+                )
+            ) {
+                Text(
+                    text = buttonLabel,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 16.sp
+                )
+            }
+        }
+        // Bilgi notu sürekli ekranda kalmaz: tarama bitince kısa süre görünür, sonra gizlenir.
+        var showScopeNote by remember { mutableStateOf(false) }
+        LaunchedEffect(subtitle, isLoading) {
+            if (isLoading) {
+                showScopeNote = false
+                return@LaunchedEffect
+            }
+            showScopeNote = true
+            delay(6_000)
+            showScopeNote = false
+        }
+        AnimatedVisibility(
+            visible = showScopeNote,
+            enter = fadeIn(),
+            exit = fadeOut()
         ) {
             Text(
-                text = buttonLabel,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp
+                text = stringResource(R.string.score_scope_note),
+                color = textSecondary,
+                fontSize = 11.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 8.dp)
             )
         }
-        Text(
-            text = stringResource(R.string.score_scope_note),
-            color = textSecondary,
-            fontSize = 11.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp)
-        )
     }
 }
 

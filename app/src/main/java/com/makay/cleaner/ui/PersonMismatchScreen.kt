@@ -169,7 +169,11 @@ fun PersonMismatchScreen(
                         AssistChip(
                             onClick = {},
                             label = {
-                                Text(stringResource(R.string.txt_son_tarama_y_klendi_1_s_2_s_aday, whenText, state.candidates.size))
+                                Text(
+                                    stringResource(R.string.txt_son_tarama_y_klendi_1_s_2_s_aday, whenText, state.candidates.size),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         )
                     }

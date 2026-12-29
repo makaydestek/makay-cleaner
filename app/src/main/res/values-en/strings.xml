@@ -227,6 +227,7 @@
     <string name="txt_pro_ya_git">Go to Pro</string>
     <string name="txt_saat">Hour</string>
     <string name="txt_sadece_nbellek_temizle">Clear cache only</string>
+    <string name="home_light_clean_short">Clear cache</string>
     <string name="txt_se_ilenler_p_kutusuna_ta_ns_n_m">Move selected items to the recycle bin?</string>
     <string name="txt_se_im_asistan">Selection assistant</string>
     <string name="txt_se_im_asistan_ncelik_kurallar">Selection assistant (priority rules)</string>

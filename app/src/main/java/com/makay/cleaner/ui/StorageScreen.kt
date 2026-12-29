@@ -74,6 +74,7 @@ fun StorageScreen(
     var lockedBytes by remember { mutableLongStateOf(0L) }
     var unusedApps by remember { mutableIntStateOf(0) }
     var optimizing by remember { mutableStateOf(false) }
+    var rescanning by remember { mutableStateOf(false) }
     var scanned by remember { mutableStateOf(false) }
     var expandedCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var showWhy by rememberSaveable { mutableStateOf(false) }
@@ -88,7 +89,7 @@ fun StorageScreen(
 
     LaunchedEffect(cleanMessage) {
         if (cleanMessage == null) return@LaunchedEffect
-        delay(5_000)
+        delay(6_000)
         cleanMessage = null
     }
 
@@ -128,6 +129,7 @@ fun StorageScreen(
     val healthScore = JunkScanHelper.optimizationScore(junkBytes)
     val statusSubtitle = when {
         optimizing -> "Optimizasyon çalışıyor"
+        rescanning -> "Cihaz taranıyor…"
         !scanned || uiState.isLoading -> "Cihaz durumu kontrol ediliyor"
         !hasPermission -> "Devam etmek için depolama izni gerekli"
         healthScore >= 100 && junkBytes <= 0L -> "Cihaz temiz görünüyor"
@@ -188,6 +190,43 @@ fun StorageScreen(
         }
     }
 
+    fun runRescan() {
+        if (!hasPermission) {
+            onNavigateToPermissions()
+            return
+        }
+        if (rescanning || optimizing) return
+        rescanning = true
+        scope.launch {
+            cleanMessage = null
+            try {
+                val (junk, locked, unused) = withContext(Dispatchers.IO) {
+                    val report = runCatching { JunkScanHelper.scan(context) }.getOrNull()
+                    val u = runCatching { UnusedAppsHelper.getUnusedApps(context).size }.getOrDefault(0)
+                    Triple(report?.cleanableBytes ?: 0L, report?.lockedBytes ?: 0L, u)
+                }
+                junkBytes = junk
+                lockedBytes = locked
+                unusedApps = unused
+                scanned = true
+                viewModel.refresh()
+                cleanMessage = if (junk > 0L) {
+                    "Tarama tamamlandı · ${formatBytes(junk)} silinebilir alan"
+                } else {
+                    "Tarama tamamlandı · cihaz temiz görünüyor"
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("MakayCleaner", "Rescan failed", e)
+                cleanMessage = "Tarama tamamlanamadı."
+            } finally {
+                rescanning = false
+            }
+            tvFocusEpoch++
+        }
+    }
+
     val isTv = PlatformManager.rememberIsTvMode()
     val homeScroll = rememberScrollState()
     LaunchedEffect(isTv, tvFocusEpoch) {
@@ -237,42 +276,34 @@ fun StorageScreen(
                 .verticalScroll(homeScroll)
                 .padding(bottom = if (isTv) 20.dp else 28.dp)
         ) {
-            // Skor halkası + büyük Optimizasyon / Temizle CTA (halka dışında — kesilmez)
+            // Skor halkası + yan yana Optimizasyon / Önbellek butonları
             HomeScoreHero(
                 score = healthScore,
                 subtitle = statusSubtitle,
-                isLoading = uiState.isLoading || optimizing,
-                buttonEnabled = scanned && !optimizing,
+                isLoading = uiState.isLoading || optimizing || rescanning,
+                buttonEnabled = scanned && !optimizing && !rescanning,
                 buttonLabel = when {
                     optimizing -> "Optimize ediliyor…"
+                    rescanning -> "Taranıyor…"
                     !scanned -> "Kontrol ediliyor…"
                     healthScore >= 100 -> "Yeniden tara"
                     else -> "Optimizasyon"
                 },
-                onOptimizeClick = {
-                    if (hasPermission) confirmOptimization = true else runOptimization()
-                }
-            )
-
-            if (onLightClean != null) {
-                Spacer(Modifier.height(10.dp))
-                OutlinedButton(
-                    onClick = {
+                secondaryLabel = if (onLightClean != null) {
+                    stringResource(R.string.home_light_clean_short)
+                } else null,
+                onSecondaryClick = if (onLightClean != null) {
+                    {
                         if (!hasPermission) onNavigateToPermissions()
                         else onLightClean()
-                    },
-                    enabled = !optimizing,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, homeOutline().copy(alpha = 0.45f))
-                ) {
-                    Text(
-                        stringResource(R.string.txt_sadece_nbellek_temizle),
-                        color = homeTextPrimary(),
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    }
+                } else null,
+                onOptimizeClick = {
+                    if (!hasPermission) runOptimization()
+                    else if (healthScore >= 100) runRescan()
+                    else confirmOptimization = true
                 }
-            }
+            )
 
             Spacer(Modifier.height(14.dp))
 

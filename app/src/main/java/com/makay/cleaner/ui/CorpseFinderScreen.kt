@@ -14,8 +14,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.makay.cleaner.data.CleaningRecorder
+import com.makay.cleaner.data.RecycleBinRepository
 import com.makay.cleaner.scanner.CorpseFinder
 import com.makay.cleaner.util.CleanResultTracker
+import com.makay.cleaner.util.FilePurger
+import java.io.File
 import com.makay.cleaner.util.PermissionHelper
 import com.makay.cleaner.util.rememberStoragePermissionState
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +32,7 @@ fun CorpseFinderScreen(
     onNavigateBack: () -> Unit
 ) {
     val finder = remember { CorpseFinder(application) }
+    val trash = remember { RecycleBinRepository(application) }
     var corpses by remember { mutableStateOf<List<CorpseFinder.Corpse>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var summary by remember { mutableStateOf<CleanResultTracker.Summary?>(null) }
@@ -44,14 +48,17 @@ fun CorpseFinderScreen(
             var deleted = 0
             var saved = 0L
             withContext(Dispatchers.IO) {
+                trash.beginBatch()
                 targets.forEach { c ->
-                    val (s, n) = finder.deleteCorpse(c)
-                    saved += s
-                    deleted += n
+                    val ok = FilePurger.remove(application, File(c.path), trash, "Kalıntı")
+                    if (ok) {
+                        saved += c.sizeBytes
+                        deleted += c.fileCount.coerceAtLeast(1)
+                    }
                 }
             }
             CleaningRecorder.record(application, "Kalıntı bulucu", saved, deleted)
-            CleanResultTracker.record("Kalıntı bulucu", deleted, saved, movedToTrash = false)
+            CleanResultTracker.record("Kalıntı bulucu", deleted, saved, movedToTrash = true)
             summary = CleanResultTracker.last
             corpses = withContext(Dispatchers.IO) { finder.scan() }
             AppNotice.show(context.getString(R.string.msg_remnants_cleaned))
@@ -123,10 +130,10 @@ fun CorpseFinderScreen(
     if (confirmAll) {
         ConfirmDeleteDialog(
             title = "Tüm kalıntılar silinsin mi?",
-            message = "${corpses.size} uygulama kalıntısı klasörü kalıcı olarak silinecek.",
+            message = "${corpses.size} uygulama kalıntısı klasörü çöp kutusuna taşınacak ve 30 gün içinde geri yüklenebilir.",
             fileCount = corpses.sumOf { it.fileCount },
             totalBytes = corpses.sumOf { it.sizeBytes },
-            moveToTrash = false,
+            moveToTrash = true,
             onConfirm = {
                 confirmAll = false
                 deleteCorpses(corpses)
@@ -138,10 +145,10 @@ fun CorpseFinderScreen(
     pendingCorpse?.let { corpse ->
         ConfirmDeleteDialog(
             title = "Kalıntı silinsin mi?",
-            message = "${corpse.packageName} klasörü kalıcı olarak silinecek.",
+            message = "${corpse.packageName} klasörü çöp kutusuna taşınacak ve 30 gün içinde geri yüklenebilir.",
             fileCount = corpse.fileCount,
             totalBytes = corpse.sizeBytes,
-            moveToTrash = false,
+            moveToTrash = true,
             onConfirm = {
                 pendingCorpse = null
                 deleteCorpses(listOf(corpse))
@@ -156,7 +163,7 @@ fun CorpseFinderScreen(
             filesDeleted = s.filesDeleted,
             spaceSaved = s.spaceSaved,
             protectedSkipped = s.protectedSkipped,
-            movedToTrash = false,
+            movedToTrash = true,
             onDismiss = { summary = null }
         )
     }

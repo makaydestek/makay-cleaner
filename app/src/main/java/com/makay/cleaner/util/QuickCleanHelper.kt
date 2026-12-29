@@ -5,6 +5,7 @@ import com.makay.cleaner.R
 import android.content.Context
 import android.os.Environment
 import com.makay.cleaner.data.CleaningRecorder
+import com.makay.cleaner.data.RecycleBinRepository
 import java.io.File
 
 /**
@@ -22,6 +23,7 @@ object QuickCleanHelper {
         var deleted = own.filesDeleted
         var saved = own.spaceSaved
 
+        val trash = RecycleBinRepository(context)
         val ext = Environment.getExternalStorageDirectory()
         val thumbs = listOf(
             File(ext, "DCIM/.thumbnails"),
@@ -30,11 +32,11 @@ object QuickCleanHelper {
         )
         thumbs.forEach { dir ->
             dir.listFiles()?.forEach { file ->
-                // Küçük resimler yeniden üretilebilir önbellektir; çöpe taşımak
-                // yerine kalıcı silinir ve yalnızca gerçekten yok olduysa sayılır.
+                // Silinen küçük resimler çöp kutusunda toplanır; önbellek temizliği
+                // sırasında atılan her dosya kullanıcıya görünür ve geri alınabilir.
                 val size = if (file.isFile) file.length() else 0L
                 val existed = file.exists()
-                if (FilePurger.remove(context, file, trash = null, category = context.getString(R.string.reason_thumbnail)) &&
+                if (FilePurger.remove(context, file, trash = trash, category = context.getString(R.string.reason_thumbnail)) &&
                     existed && !file.exists() && size > 0L
                 ) {
                     deleted++
